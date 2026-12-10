@@ -14,9 +14,12 @@ def render(c):
     L += ["## Knockouts (automatic discard)", ""]
     L += [f"- **{r['id']}** [{r['escopo']}]: {r['motivo']}" for r in c["eliminatorios"]]
     L += ["", "## Penalties", ""] + [f"- {r['pontos']:+d} **{r['id']}**: {r['motivo']}" for r in c["penalidades"]]
-    g = c["geografia"]
-    L += ["", "## Geography", f"- strong: `{g['aceita_forte']['padrao']}`", f"- weak (MEDIUM only): `{g['aceita_fraca']['padrao']}`",
-          f"- remote US (MEDIUM only, with a \"visa to check later\" warning): location in the US **and** remote: `{g['eua_remoto']['eua']}`", f"- blocks (includes on-site US): `{g['bloqueia']['padrao']}`", "", "## Bonuses"]
+    rotulo = {"forte": "strong", "fraca": "weak (MEDIUM only)",
+              "eua_remoto": "remote enters as MEDIUM with a \"visa to check\" warning; on-site blocks", "bloqueia": "blocks"}
+    L += ["", "## Geography (from sistema/locais.yaml)", ""]
+    for nome, r in (CR.carregar_locais().get("regioes") or {}).items():
+        L.append(f"- **{r.get('nome', nome)}** [{rotulo.get(r.get('radar'), r.get('radar'))}]: " + ", ".join(map(str, r.get("termos_radar", []))))
+    L += ["", "## Bonuses"]
     for k, b in c["bonus"].items():
         L.append(f"- {k} (+{b['pontos']}): " + ", ".join(b["empresas"]))
     return "\n".join(L) + "\n"

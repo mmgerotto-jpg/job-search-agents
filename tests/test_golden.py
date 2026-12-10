@@ -46,7 +46,19 @@ class Golden(unittest.TestCase):
     def test_criterios_invalidos_falham_alto(self):
         import copy, tempfile
         with open(os.path.join(CR.RAIZ, "criterios.example.yaml"), encoding="utf-8") as f:
-            txt = f.read().replace('padrao: "martech|adtech', 'padrao: "(martech|adtech', 1)
+            txt = f.read().replace('padrao: "(?<![a-z])(martech', 'padrao: "(?<![a-z])((martech', 1)
+        self.assertIn("((martech", txt)
+        with tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False, encoding="utf-8") as t:
+            t.write(txt)
+        with self.assertRaises(CR.CriteriosInvalidos):
+            CR.carregar(t.name)
+
+    def test_geografia_so_em_locais(self):
+        """A list of places in criterios.yaml is an error: the single source is sistema/locais.yaml."""
+        import tempfile
+        with open(os.path.join(CR.RAIZ, "criterios.example.yaml"), encoding="utf-8") as f:
+            txt = f.read().replace("  aceita_fraca:\n    pontos: 0", '  aceita_fraca:\n    pontos: 0\n    padrao: "lisbon"', 1)
+        self.assertIn('padrao: "lisbon"', txt)
         with tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False, encoding="utf-8") as t:
             t.write(txt)
         with self.assertRaises(CR.CriteriosInvalidos):

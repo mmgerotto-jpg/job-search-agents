@@ -30,13 +30,15 @@ SIS = os.path.join(AQUI, "..", "..", "..", "sistema")   # adjust to the role fol
 sys.path[:0] = [SIS, os.path.join(SIS, "geradores")]
 import fatos as FT
 import build_docs as B
-import build_master as M          # starting point: the current master, already migrated
+import build_master as M          # current master: titles, periods and order
 
-A = FT.F.northwind
+# Bullets: ALWAYS from fatos.yaml > bullets_en (the single source of bullets). Pick and order them;
+# you may shorten them or bold the opening, never add a fact. Do not copy a bullet from another role's build.
 EXPERIENCE = copy.deepcopy(M.EXPERIENCE)
-EXPERIENCE[0] = (f"**{FT.cargo('employer_1')}** - **{FT.empresa('employer_1')}** (one-line company descriptor)",
-                 FT.periodo("northwind"), [
-    f"... portfolio of {A.carteira} with combined revenues {A.receita_clientes} ...",
+EXPERIENCE[0] = (EXPERIENCE[0][0], EXPERIENCE[0][1], [
+    FT.bullet("northwind.lifecycle", "retail clients"),   # bold up to the given passage
+    FT.bullet("northwind.agents", "into production"),
+    FT.bullet("northwind.dashboards"),
 ])
 ```
 
@@ -51,7 +53,7 @@ If `Triagem.md` carries a warning about an instruction aimed at an AI, or if you
 ## Content (from `02-materiais.md` and `NARRATIVA.md`)
 
 - **Summary in the fixed model:** a title sentence with "more than a decade of experience across <areas>" (never "13 years"), a "Proficient in ..." sentence with the role's competencies, 2 to 3 results with numbers from the yaml. No first person and no target closer ("Seeking a role at X"). See `contexto/02-materiais.md`.
-- **Languages: no Spanish by default.** `FT.linha_idiomas()` already returns only Portuguese and English. Use `espanhol=True` only when the posting asks for Spanish, always "intermediate".
+- **Languages: no Spanish by default.** `FT.linha_idiomas()` already returns only Portuguese and English. Use `completa=True` only when the posting asks for Spanish, always "intermediate".
 - **Mirror the posting's language.** If it says "value realization", write value realization.
 - **Reposition, do not invent.** The same work becomes Deployment in a Deployment role and operational strategy in a strategy role. The framing changes, never the fact.
 - **Promote what the role asks for and is buried** (the role's sector: if it asks for financial services, the financial services history rises).

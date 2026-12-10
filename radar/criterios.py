@@ -29,13 +29,66 @@ def _regra(r, onde):
     r.setdefault("escopo", "tudo")
     r.setdefault("min_ocorrencias", 1)
     r.setdefault("janela", 120)
-    for k in ("padrao", "excecao", "excecao_global", "so_se_local", "excecao_local"):
+    for k in ("padrao", "excecao", "excecao_global", "so_se_local", "excecao_local", "remover"):
         if r.get(k):
             r[k + "_rx"] = _rx(r[k], f"{onde}.{k}")
     return r
 
 
-def carregar(caminho=None):
+def _termos_rx(termos, rx_extra=()):
+    """Plain terms become an alternation with letter boundaries; termos_radar_rx entries go in as regex."""
+    partes = [r"(?<![a-z])" + re.escape(t) + r"(?![a-z])" for t in termos] + list(rx_extra)
+    return "|".join(partes) if partes else "(?!x)x"
+
+
+def carregar_locais(caminho=None):
+    """sistema/locais.yaml is the single source of geography (the radar and the agents read the same file)."""
+    caminho = caminho or os.environ.get("LOCAIS_YAML") or os.path.join(RAIZ, "sistema", "locais.yaml")
+    if not os.path.exists(caminho):
+        caminho = os.path.join(RAIZ, "sistema", "locais.example.yaml")   # public repository: only the example
+    with open(caminho, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def _geografia_de_locais(g, locais):
+    """Builds the radar's geography patterns from locais.yaml. A list of places in criterios.yaml is an error."""
+    for k in ("aceita_forte", "aceita_fraca", "bloqueia"):
+        if "padrao" in (g.get(k) or {}):
+            raise CriteriosInvalidos(f"geografia.{k}.padrao: geography lives in sistema/locais.yaml, not in criterios.yaml")
+    if g.get("eua_remoto") and ("eua" in g["eua_remoto"] or "local_explicito" in g["eua_remoto"]):
+        raise CriteriosInvalidos("geografia.eua_remoto: 'eua' and 'local_explicito' come from sistema/locais.yaml")
+    por_classe = {"forte": [], "fraca": [], "eua_remoto": [], "bloqueia": []}
+    rx_extra = {k: [] for k in por_classe}
+    eliminam = []
+    for nome, r in (locais.get("regioes") or {}).items():
+        classe = r.get("radar")
+        if classe not in por_classe:
+            raise CriteriosInvalidos(f"locais.yaml: regioes.{nome}.radar invalid {classe!r} (use {sorted(por_classe)})")
+        por_classe[classe] += [str(t).lower() for t in r.get("termos_radar", [])]
+        for x in r.get("termos_radar_rx", []):
+            _rx(x, f"locais.yaml regioes.{nome}.termos_radar_rx")
+            rx_extra[classe].append(x)
+        eliminam += [(nome, str(t).lower()) for t in r.get("termos_radar_eliminam", [])]
+    sem_pais = locais.get("radar_remoto_sem_pais_rx", [])
+    explicito = _termos_rx(por_classe["forte"], rx_extra["forte"])
+    for k in ("aceita_forte", "aceita_fraca", "bloqueia"):
+        if g.get(k) is None:
+            g[k] = {}
+    g["aceita_forte"]["padrao"] = explicito + ("|" + "|".join(sem_pais) if sem_pais else "")
+    g["aceita_fraca"]["padrao"] = _termos_rx(por_classe["fraca"], rx_extra["fraca"])
+    g["bloqueia"]["padrao"] = _termos_rx(por_classe["bloqueia"] + por_classe["eua_remoto"],
+                                         rx_extra["bloqueia"] + rx_extra["eua_remoto"])
+    if g.get("eua_remoto"):
+        g["eua_remoto"]["eua"] = _termos_rx(por_classe["eua_remoto"], rx_extra["eua_remoto"])
+        g["eua_remoto"]["local_explicito"] = explicito
+    if not eliminam:
+        return None
+    return {"id": "so_nacionais", "escopo": "tudo",
+            "motivo": "Role open to nationals only (" + ", ".join(sorted({n for n, _ in eliminam})) + ", from locais.yaml)",
+            "padrao": _termos_rx([t for _, t in eliminam])}
+
+
+def carregar(caminho=None, locais=None):
     caminho = caminho or os.path.join(RAIZ, "criterios.yaml")
     if not os.path.exists(caminho):
         caminho = os.path.join(RAIZ, "criterios.example.yaml")   # public repository: only the example
@@ -60,6 +113,9 @@ def carregar(caminho=None):
         _rx(x, "sinais_descricao")
     c["_sinais_rx"] = [re.compile(x) for x in c.get("sinais_descricao", {}).get("termos", [])]
     g = c["geografia"]
+    regra_nacionais = _geografia_de_locais(g, locais if locais is not None else carregar_locais())
+    if regra_nacionais:
+        c["eliminatorios"].append(regra_nacionais)
     for k in ("aceita_forte", "aceita_fraca", "bloqueia"):
         g[k]["_rx"] = _rx(g[k]["padrao"], f"geografia.{k}")
     e = g.get("eua_remoto")

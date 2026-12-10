@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 # personal data: stays only on your machine
 sistema/fatos.yaml
+sistema/locais.yaml
 fatos.yaml
 sistema/FATOS.md
 criterios.yaml
