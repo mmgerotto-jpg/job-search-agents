@@ -56,7 +56,8 @@ def main():
                            "the experiences - the order is a case-by-case decision.")
 
     # 2. Summary length
-    m = re.search(r"SUMMARY(.*?)(?:EXPERIENCE|SKILLS|EDUCATION)", pag1, re.S | re.I)
+    # Section titles sit alone on their line; without the anchor, "experience" inside the summary text cut the count short.
+    m = re.search(r"^\s*SUMMARY\s*$(.*?)^\s*(?:EXPERIENCE|SKILLS|EDUCATION)\s*$", pag1, re.S | re.I | re.M)
     if m:
         n = len(m.group(1).split())
         marca = "✅" if n <= ALVO_SUMMARY else ("~ above target, within tolerance"

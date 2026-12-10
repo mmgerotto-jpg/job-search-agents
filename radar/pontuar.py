@@ -35,6 +35,8 @@ def casa_regra(r, v, trilha=""):
     if r.get("excecao_local_rx") and r["excecao_local_rx"].search(local):
         return None
     texto = _texto(v, r["escopo"])
+    if r.get("remover_rx"):          # strips what does not count for the rule (e.g. "to the Managing Director")
+        texto = r["remover_rx"].sub(" ", texto)
     if r.get("excecao_global_rx") and r["excecao_global_rx"].search(texto):
         return None
     achados = []

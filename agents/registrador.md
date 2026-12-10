@@ -30,6 +30,10 @@ Before creating, search whether company + role already exists; if it does, updat
 |---|---|---|---|---|---|---|---|
 ```
 
+**After every log entry or status change, also update `../Applications/_indice.csv`** (company, role, status, applied_on; one line per application, alphabetical). It is the index the triador (and any tool that cannot read Notion) uses to know whether there was already an application at the company. Status lives in the tracker; the folder's `Notas.md` does not repeat it, it only points to the tracker.
+
+**A role that was triaged and discarded (NÃO APLICAR, or the human's discard) does not go to the tracker:** add one line to `../Triagens_Descartadas.md` (date, company, role, one-sentence reason, link), so the same role is not triaged twice.
+
 ## The Notes field
 
 It matters most. Keep: the strongest argument for the role, the known gap, what the ATS did wrong, the file that went in each field, and **names of people the human talked to** (from `Canal_Humano.md`).

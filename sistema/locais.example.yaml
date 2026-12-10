@@ -1,0 +1,95 @@
+# EXAMPLE. Copy to sistema/locais.yaml and adapt to your own regions, passport and work models.
+#
+# PLACES AND WORK MODELS: SINGLE SOURCE
+# This file, and only this file, says which regions the search accepts, under which work model
+# (on-site, hybrid, remote), the visa warning, what eliminates a role in each region, and the terms
+# the radar uses to recognise a region. Everyone who needs it (agents, the radar) reads THIS file;
+# no geography lists in criterios.yaml, in agent prompts or in code.
+#
+# How to update: edit the region here and add one line to the `changelog` at the end.
+#
+# Values of `modelos` (work models):
+#   ok              : accepted, no visa warning
+#   aviso_visto     : accepted; write "visa to check" in the verdict, the human decides (never discard outright)
+#   so_se_patrocina : only if the posting says it sponsors the visa
+#   elimina         : discard
+#
+# Field `radar` (how the radar scores the region):
+#   forte      : can reach ALTA (HIGH)
+#   fraca      : MEDIA (MEDIUM) at most
+#   eua_remoto : remote enters as MEDIA with a visa warning; on-site/hybrid is blocked
+#   bloqueia   : discard (unless a strong region also matches the same location)
+#
+# Radar terms match LOWERCASE, ACCENT-FREE text, with letter boundaries.
+# `termos_radar_rx` takes regex (for abbreviations and patterns a plain term cannot cover).
+# `termos_radar_eliminam` becomes a radar knockout (e.g. roles open to nationals only).
+# The regions, labels and terms below are an example of one search; replace them with yours.
+
+atualizado: "2026-12-09"
+
+geral:
+  prioridade: "All accepted regions have the same priority. Only the visa warning changes."
+  leitura_do_local:
+    - "Confirm the real city on the company site; the LinkedIn title misleads. Read `location`/`workplaceType` in the ATS AND the description text."
+    - "Remote with a country in the label (Remote - UK, Remote - India) = remote from inside that country."
+    - "`must be based in` / `must reside in` outside the accepted regions: eliminates."
+    - "Role open to nationals only (emiratisation, saudization and similar): eliminates."
+
+# Remote with no country: counts as a strong region, but not as an "explicit location"
+# (a bare "Remote" can still be downgraded to US remote by the description text).
+radar_remoto_sem_pais_rx: ["^remote$", "^remoto$", "\\bremoto\\b", "\\banywhere\\b", "\\bamericas\\b"]
+
+regioes:
+  pais_base:
+    nome: "Country where the candidate lives (example: Brazil)"
+    status: base
+    radar: forte
+    modelos: {presencial: ok, hibrido: ok, remoto: ok}
+    visto: "None."
+    termos_radar: [brazil, brasil, "sao paulo", latam, "latin america"]
+
+  remoto_global:
+    nome: "Remote with no country restriction"
+    status: aceita
+    radar: forte
+    modelos: {remoto: ok}
+    termos_radar: [worldwide, global, "anywhere in the world"]
+
+  golfo:
+    nome: "Gulf (United Arab Emirates, Saudi Arabia, Qatar)"
+    status: plano
+    radar: forte
+    modelos: {presencial: aviso_visto, hibrido: aviso_visto, remoto: aviso_visto}
+    visto: "Processed by the employer (normal practice in the region)."
+    elimina: ["Arabic required", "role open to nationals only (emiratisation, saudization)"]
+    termos_radar: [dubai, "abu dhabi", uae, emirates, "united arab", "saudi arabia", ksa, riyadh, jeddah, qatar, doha]
+    termos_radar_eliminam: ["uae national", "uae nationals only", "for uae national", "emirati talent", "emiratisation", "emiratization", "emirati only", "saudi nationals only", "saudi national only", "saudization", "saudisation", "for saudi nationals"]
+
+  europa:
+    nome: "Europe and Singapore"
+    status: aceita
+    radar: fraca
+    modelos: {presencial: ok, hibrido: ok, remoto: ok}
+    visto: "Depends on the passport: describe it here."
+    elimina: ["a local language the candidate does not speak"]
+    termos_radar: [portugal, lisbon, lisboa, spain, madrid, barcelona, italy, milan, rome, germany, berlin, netherlands, amsterdam, france, paris, ireland, dublin, europe, emea, eu, "united kingdom", london, singapore]
+
+  eua:
+    nome: "United States"
+    status: so_remoto
+    radar: eua_remoto
+    modelos: {presencial: elimina, hibrido: elimina, remoto: aviso_visto}
+    visto: "No work authorization: remote enters with 'visa to check'; the human decides."
+    elimina: ["on-site or hybrid", "US citizenship, security clearance"]
+    termos_radar: ["united states", usa, "u.s.", us, "north america", "new york", "san francisco", california, texas, seattle, boston, chicago, atlanta, denver, austin, washington]
+    termos_radar_rx: [",\\s*(?:dc|hi|ne|co|md|oh|fl|ny|tx|va|wa|ma|il|ga|nc|az|pa|nj|mn|ut|tn|mi|mo|wi|sc|ky|ct|ia|ks|nv|nm|nh|ri|vt|wv|mt|nd|sd|ak|wy)\\b"]
+
+  bloqueadas:
+    nome: "Countries outside the plan (includes remote restricted to the country)"
+    status: bloqueado
+    radar: bloqueia
+    modelos: {presencial: elimina, hibrido: elimina, remoto: elimina}
+    termos_radar: [canada, toronto, vancouver, india, philippines, australia, china, japan, korea, nigeria, kenya, "south africa", mexico, colombia, argentina, chile, peru, bogota, "buenos aires", guadalajara, "costa rica", uruguay]
+
+changelog:
+  - {data: "2026-12-09", o_que: "File created: geography moves out of criterios.yaml and becomes a single source here. The Gulf includes Saudi Arabia (saudization eliminates like emiratisation)."}

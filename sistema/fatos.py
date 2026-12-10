@@ -145,6 +145,28 @@ def linha_contato(ats=False):
     return f"{c['email']} · {tel} · {c['linkedin']}"
 
 
+def bullet(caminho, negrito_ate=None):
+    """Canonical bullet from `bullets_en` (e.g. bullet("northwind.lifecycle")).
+    It is the single source of bullets: the builder picks and orders, never rewrites a fact.
+    negrito_ate: if given, bolds the opening of the bullet up to and including that string."""
+    emp, chave = caminho.split(".", 1)
+    try:
+        txt = BRUTO["bullets_en"][emp][chave]
+    except KeyError:
+        raise KeyError(f"bullets_en has no '{caminho}'") from None
+    if negrito_ate:
+        if negrito_ate not in txt:
+            raise ValueError(f"bullet '{caminho}' does not contain {negrito_ate!r}")
+        i = txt.index(negrito_ate) + len(negrito_ate)
+        txt = "**" + txt[:i] + "**" + txt[i:]
+    return txt
+
+
+def bullets(emp, chaves):
+    """Canonical bullets of one company, in the given order."""
+    return [bullet(f"{emp}.{c}") for c in chaves]
+
+
 def educacao():
     return BRUTO["identidade"]["formacao"]["frase_en"]
 
@@ -241,6 +263,14 @@ def conferir():
             problemas.append(f"banidas.{b['id']}: invalid regex ({ex})")
         if b["escopo"] not in ("todos", "materiais") or b["severidade"] not in ("bloqueia", "alerta"):
             problemas.append(f"banidas.{b['id']}: invalid scope/severity")
+
+    # canonical bullets: non-empty text, and the company exists in emprego
+    for emp, bs in BRUTO.get("bullets_en", {}).items():
+        if emp not in BRUTO["emprego"]:
+            problemas.append(f"bullets_en.{emp}: company not in emprego")
+        for k, v in (bs or {}).items():
+            if not isinstance(v, str) or not v.strip():
+                problemas.append(f"bullets_en.{emp}.{k}: empty")
 
     # sums YOU want to lock: add them here (e.g. the sum of months in a block == declared years)
     # if sum(BRUTO["consultoria"]["meses"].values()) != 73: problemas.append("...")

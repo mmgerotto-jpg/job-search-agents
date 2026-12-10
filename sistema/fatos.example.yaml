@@ -7,6 +7,7 @@
 #   emprego      company, titles and TIME (YYYY-MM) of each experience
 #   <company>    approved numbers for the company (portfolio, revenue, volume) and what never to say
 #   entregas     what you DELIVERED at each company, as a sentence ready for a resume
+#   bullets_en   canonical resume bullets, picked and ordered by the builder (FT.bullet)
 #   anedotas     short work stories (situation, action, result) for letters, interviews and posts
 #   clientes     facts about clients: what can be said, what cannot, and whether they can be named
 #   materiais    format rules (pages, file patterns)
@@ -69,6 +70,17 @@ entregas:
       frase_en: "Redesigned the operating model of a 6-store logistics client."
       numero: "6 stores"
       tempo: "2019-2020"
+
+# Canonical resume bullets in English: the single source of bullets. The builder picks and orders them with
+# FT.bullet("northwind.lifecycle") / FT.bullets("northwind", [...]); it may shorten or bold the opening,
+# never add a fact. The comment says where each number comes from, so the auditor can trace it.
+bullets_en:
+  northwind:
+    lifecycle: "Owned onboarding, reporting and renewal for 75 mid-size retail clients with combined revenues above US$20M a month."  # northwind.carteira, receita_clientes
+    agents: "Took up to 12 AI agents per client into production, although each client ran a different ERP."  # northwind.agentes, formulacao_erp
+    dashboards: "Shipped client dashboards in 1 week against 6 weeks in the BI queue, by building them directly on the production database."  # anedotas.bi_queue_dashboards
+  contoso:
+    operating_model: "Redesigned the operating model of a 6-store logistics client."  # entregas.contoso.operating_model
 
 # Work anecdotes: a short, true story, in the structure situation, action, result.
 # They go into letters, interview answers and posts. Only what happened counts; absolute dates.

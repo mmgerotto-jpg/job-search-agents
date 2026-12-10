@@ -209,3 +209,73 @@
   espera:
     prioridade: DESCARTAR
     regra: geografia
+# --- December 2026: radar fixes and geography read from sistema/locais.yaml ---
+- nome: A past as a software engineer as a requirement eliminates, even in Chief of Staff
+  vaga:
+    empresa: Foo
+    titulo: Chief of Staff
+    local: Remote - Brazil
+    descricao: You have shipped production software as an engineer. 8+ years. Operating model and governance.
+  espera:
+    prioridade: DESCARTAR
+    regra: ex_engenheiro
+- nome: "\"lead technical\" is not \"ad tech\" (word boundary in martech)"
+  vaga:
+    empresa: Foo
+    titulo: Deployment Lead
+    local: Remote - Brazil
+    descricao: You will lead technical implementation of enterprise AI agents deployment. 8+ years.
+  espera:
+    min: MEDIA
+- nome: "Real \"ad tech\" still eliminates"
+  vaga:
+    empresa: Foo
+    titulo: Customer Success Manager
+    local: Remote - Brazil
+    descricao: We are an ad tech platform. Our ad-tech customers buy programmatic. 8+ years.
+  espera:
+    prioridade: DESCARTAR
+    regra: martech_produto
+- nome: Chief of Staff to the Managing Director is not a director-level title
+  vaga:
+    empresa: Foo
+    titulo: Chief of Staff to the Managing Director
+    local: Dubai, United Arab Emirates
+    descricao: Run the operating model and governance for the leadership team. 8+ years.
+  espera:
+    min: MEDIA
+- nome: A real Director still discards, even with "to the CEO"
+  vaga:
+    empresa: Foo
+    titulo: Director, Strategy Manager to the CEO
+    local: São Paulo, Brazil
+    descricao: Own the P&L.
+  espera:
+    prioridade: DESCARTAR
+    regra: nivel_diretor
+- nome: French required, written in French, eliminates
+  vaga:
+    empresa: Foo
+    titulo: Customer Success Manager
+    local: Paris, France
+    descricao: Maîtrise du français indispensable. Enterprise onboarding. 8+ years.
+  espera:
+    prioridade: DESCARTAR
+    regra: idioma
+- nome: Saudi Arabia is Gulf (strong geography, from locais.yaml)
+  vaga:
+    empresa: Foo
+    titulo: Strategy Manager
+    local: Riyadh, Saudi Arabia
+    descricao: Transformation and operating model. 8+ years.
+  espera:
+    geografia: forte
+- nome: Saudization eliminates like emiratisation
+  vaga:
+    empresa: Foo
+    titulo: Strategy Manager
+    local: Riyadh, Saudi Arabia
+    descricao: This role is part of our Saudization program, for Saudi nationals only. 8+ years.
+  espera:
+    prioridade: DESCARTAR
+    regra: so_nacionais

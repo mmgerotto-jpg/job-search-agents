@@ -1,4 +1,4 @@
-# EXAMPLE. Copy to criterios.yaml and adapt (geografia, trilhas, eliminatorios, bonus). The values below reflect a real search; replace them with yours.
+# EXAMPLE. Copy to criterios.yaml and adapt (trilhas, eliminatorios, bonus; geography is in sistema/locais.yaml). The values below reflect a real search; replace them with yours.
 # Search criteria. SINGLE source: CRITERIOS_DE_BUSCA.md is generated from here (python -m radar.render_criterios).
 # Regexes match LOWERCASE, ACCENT-FREE text. Write "sao paulo", not "São Paulo".
 # After editing:  python -m radar.varrer --validar   and   python -m radar.varrer --explicar <url|id>
@@ -153,30 +153,24 @@ penalidades:
     excecao: "no direct reports|without direct reports|not (have|manage) direct reports|does not (have|include|manage)"
     janela: 60
 
-# Geography. aceita_forte: can be ALTA. aceita_fraca: MEDIA only (Europe: only with a human channel).
+# Geography: the PLACES live in sistema/locais.yaml (single source; copy it from locais.example.yaml).
+# Only points and the mechanics of reading "remote" stay here. A list of places here fails validation.
+# aceita_forte: can be ALTA. aceita_fraca: MEDIA only. bloqueia: discards, unless a strong region also matches.
 # eua_remoto: a REMOTE role with a US location enters as MEDIA (never ALTA) with the warning "visa to check later".
-#   Policy: take it first, check visa/work authorization later. On-site US stays blocked.
-# bloqueia: discards, unless aceita_forte also matches ("Remote - US or Brazil").
 geografia:
   aceita_forte:
     pontos: 2
-    padrao: "brazil|brasil|sao paulo|latam|latin america|americas|worldwide|global|anywhere|dubai|abu dhabi|uae|emirates|united arab|qatar|doha|^remote$|^remoto$|remote \\(?brazil|remoto"
   aceita_fraca:
     pontos: 0
-    padrao: "portugal|lisbon|lisboa|spain|madrid|barcelona|italy|milan|rome|germany|berlin|netherlands|amsterdam|france|paris|ireland|dublin|europe|emea|eu\\b|united kingdom|london|singapore"
   eua_remoto:
     pontos: 2           # same weight as strong geography in the score, but the priority ceiling is MEDIA
-    # US location tokens; the role only enters if it also says remote (in both directions, up to 40 characters apart)
-    eua: "united states|\\busa\\b|\\bu\\.s\\.|\\bus\\b|north america|new york|san francisco|california|texas|seattle|boston|chicago|atlanta|denver|austin|washington|,\\s*(?:dc|hi|ne|co|md|oh|fl|ny|tx|va|wa|ma|il|ga|nc|az|pa|nj|mn|ut|tn|mi|mo|wi|sc|ky|ct|ia|ks|nv|nm|nh|ri|vt|wv|mt|nd|sd|ak|wy)\\b"
+    # US location tokens come from locais.yaml (radar: eua_remoto); the role only enters if it also says remote
     remoto: "remote|remoto|work from home|anywhere in the (?:us|u\\.s\\.|united states)|virtual"
     # description text showing that the remote is "from inside the US": downgrades an ambiguous location ("Remote") to eua_remoto
     texto: "remote\\s*[-–(,:/]\\s*(us|usa|u\\.s\\.|united states)\\b|us[- ]based only|e-verify|must (reside|be located|be based) in the (us|u\\.s\\.|united states)|authorized to work in the (us|united states)|eligible to work in the (us|u\\.s\\.|united states)|401\\(?k\\)?"
-    # focus: within the max_eua_notion_por_rodada cap, titles matching here go first (the search mainly targets US CS roles)
+    # focus: within the max_eua_notion_por_rodada cap, titles matching here go first
     foco_titulos: "customer success|client success|csm|client partner|customer solutions|customer experience|customer onboarding|post-sales|account management"
-    # if the LOCATION already says so, the remote is not US-only and the text above does not downgrade it
-    local_explicito: "brazil|brasil|sao paulo|latam|latin america|worldwide|global|anywhere in the world|dubai|abu dhabi|uae|emirates|qatar|doha"
-  bloqueia:
-    padrao: "united states|\\busa\\b|\\bu\\.s\\.|\\bus\\b|new york|san francisco|california|texas|seattle|boston|chicago|atlanta|denver|austin|canada|toronto|vancouver|india|philippines|australia|china|japan|korea|nigeria|kenya|south africa|washington|,\\s*(?:dc|hi|ne|co|md|oh|fl|ny|tx|va|wa|ma|il|ga|nc|az|pa|nj|mn|ut|tn|mi|mo|wi|sc|ky|ct|ia|ks|nv|nm|nh|ri|vt|wv|mt|nd|sd|ak|wy)\\b|mexico|colombia|argentina|chile|peru|bogota|buenos aires|guadalajara|costa rica|uruguay"
+  bloqueia: {}
 
 eliminatorios:
   - id: empresa_descartada
@@ -190,7 +184,8 @@ eliminatorios:
   - id: martech_produto
     motivo: "Martech/adtech/media product"
     escopo: descricao
-    padrao: "martech|adtech|advertising technology|media planning|paid media|seo strategist|customer data platform|marketing automation|cross-channel messaging|journey orchestration|customer engagement platform|performance marketing"
+    # letter boundary: "lead technical" is not "ad tech" (a real false positive)
+    padrao: "(?<![a-z])(martech|adtech|ad[- ]tech|advertising technology|media planning|paid media|seo strategist|customer data platform|marketing automation|cross-channel messaging|journey orchestration|customer engagement platform|performance marketing)(?![a-z])"
     min_ocorrencias: 2
   - id: pais_no_titulo
     motivo: "Country outside the plan in the title (the location label misleads on a remote role)"
@@ -221,7 +216,11 @@ eliminatorios:
   - id: idioma
     motivo: "Requires a fluent language the candidate does not have (German, Dutch, French, Mandarin, Japanese, fluent Spanish)"
     escopo: descricao
-    padrao: "(fluen\\w*|native|proficien\\w*|business[- ]level)\\s+(in\\s+|level\\s+)?(german|dutch|french|mandarin|japanese|spanish|espanhol|aleman|alemao|frances|arabic|arabe)|proficien\\w+ in [a-z, ]{0,40}\\b(?:arabic|german|french|japanese|mandarin)\\b|\\b(?:german|dutch|french|norwegian|danish|swedish|finnish|spanish|arabic|hebrew|korean|japanese|mandarin|lithuanian) language (?:fluency|skills|proficiency)|fluency in (?:german|dutch|french|norwegian|danish|swedish|finnish|arabic|hebrew|korean|japanese|mandarin|lithuanian)|(?:fluen\\w*|proficien\\w*)[a-z ]{0,20}\\bin\\s+[a-z, ]{0,40}\\bspanish\\b|(german|dutch|french|mandarin|japanese|spanish|espanhol)\\s+(fluency|native|proficiency|is required|required)|(espanhol|spanish) (fluente|fluent)"
+    padrao: "(fluen\\w*|native|proficien\\w*|business[- ]level)\\s+(in\\s+|level\\s+)?(german|dutch|french|mandarin|japanese|spanish|espanhol|aleman|alemao|frances|arabic|arabe)|proficien\\w+ in [a-z, ]{0,40}\\b(?:arabic|german|french|japanese|mandarin)\\b|\\b(?:german|dutch|french|norwegian|danish|swedish|finnish|spanish|arabic|hebrew|korean|japanese|mandarin|lithuanian) language (?:fluency|skills|proficiency)|fluency in (?:german|dutch|french|norwegian|danish|swedish|finnish|arabic|hebrew|korean|japanese|mandarin|lithuanian)|(?:fluen\\w*|proficien\\w*)[a-z ]{0,20}\\bin\\s+[a-z, ]{0,40}\\bspanish\\b|(german|dutch|french|mandarin|japanese|spanish|espanhol)\\s+(fluency|native|proficiency|is required|required)|(espanhol|spanish) (fluente|fluent)|(german|french|mandarin|japanese|korean|arabic) speaking|bilingual \\(?french|french and english|\\bfrancais\\b|bilingue francais|maitrise du francais"
+  - id: ex_engenheiro
+    motivo: "Requires production code or a past as a software engineer (becomes a yes/no form question and cuts)"
+    escopo: descricao
+    padrao: "shipped production software|background in software engineering|experience as a software engineer|years as a software engineer|former software engineer|write production code|writing production code|production-quality code|production python|production-grade code|scripting in (python|javascript)"
   - id: mba_obrigatorio
     motivo: "MBA/Master's required (with an 'or' alternative it does NOT eliminate)"
     escopo: descricao
@@ -253,6 +252,8 @@ eliminatorios:
     escopo: titulo
     padrao: "\\b(director|vp|svp|vice president|diretor\\w*)\\b"
     excecao: "program director"
+    # "Chief of Staff to the Managing Director" names who the role supports, not its level
+    remover: "\\bto (the )?[a-z ,&-]*?(managing director|director|vice president|vp|ceo|cto|coo|cfo)\\b"
   - id: part_time
     motivo: "Part-time/hourly freelance"
     escopo: tipo
