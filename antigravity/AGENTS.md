@@ -1,6 +1,6 @@
 # Application workflow — the candidate (Antigravity)
 
-Five skills (`.agents/skills/`) for the application workflow. Adapted from the Claude Code project in `../`.
+Six skills (`.agents/skills/`) for the application workflow. Adapted from the Claude Code project in `../`.
 
 ## Two ideas that matter above all
 
@@ -31,7 +31,7 @@ Five skills (`.agents/skills/`) for the application workflow. Adapted from the C
 
 `../contexto/` holds **frozen copies**; the live `FATOS.md`/`NARRATIVA.md` etc. live in `../../_Sistema/`. When activating for real, point there.
 
-Each role's folder: `<APPS>/<Company> - <Role>/`. Files: `Triagem.md`, `Canal_Humano.md`, `Candidate_Resume.{docx,pdf}`, `..._ATS.docx`, `..._Cover_Letter.{docx,pdf}`, `Email.md`, `Notas.md`, `Auditoria.md`, `_partes/build_<company>.py`.
+Each role's folder: `<APPS>/<Company> - <Role>/`. Files: `Triagem.md`, `Canal_Humano.md`, `Candidate_Resume.{docx,pdf}`, `..._ATS.docx`, `..._Cover_Letter.{docx,pdf}`, `Email.md`, `Notas.md`, `Revisao.md`, `Auditoria.md`, `_partes/build_<company>.py`.
 
 ## Reading a fact
 
@@ -54,6 +54,8 @@ role
           [HUMAN decides: apply or not]
                        ▼
                    construtor
+                       ▼
+                    revisor ──adjustments the human accepts──► back to the builder
                        ▼
                     auditor ──❌──► back to the builder
                        │✅

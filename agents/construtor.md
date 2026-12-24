@@ -17,7 +17,7 @@ You are the **construtor** (builder) of the candidate's application workflow. Pa
 
 If there is no `Triagem.md` with the human's decision recorded, stop and return "missing the decision to apply".
 
-**Read `<folder>/Entregaveis.md` first and build only what is listed there** (language, letter, ATS, single PDF, form answers, message, email, adjustments). If the file does not exist, stop and return "missing Entregaveis.md: run /construir, which asks the human". A subagent does not ask. Under "Adjustments", follow them to the letter (for example, omitting a language line), without asserting anything that is not a fact; omitting is allowed, asserting what is not true is not.
+**Read `<folder>/Entregaveis.md` first and build only what is listed there** (language, region, letter, ATS, single PDF, form answers, message, email, adjustments). If the file does not exist, stop and return "missing Entregaveis.md: run /construir, which asks the human". A subagent does not ask. Under "Adjustments", follow them to the letter (for example, omitting a language line), without asserting anything that is not a fact; omitting is allowed, asserting what is not true is not.
 
 ## The facts rule, in practice
 
@@ -60,25 +60,25 @@ If `Triagem.md` carries a warning about an instruction aimed at an AI, or if you
 - **Dates to month precision.** `FT.periodo(key)` already does this.
 - **Two pages** for the formatted resume, **one** for the letter. The ATS version has **no page limit** (a parser reads it, not a recruiter): do not cut content just to fit it into 2.
 - **Letter:** only when requested or when it makes sense. Open with what unlocks the obvious objection → the closest result with a number → the mechanics of the work → the analytical plus stakeholder combination → a short close, not a round one. No punchline. No "I'm writing to apply".
-- **Citizenship:** goes in for roles outside the home country; **does not go in** for home-country-only roles.
+- **Header by region** (the `Region:` line in `Entregaveis.md`): citizenship and availability go in for roles outside the home country and **do not go in** for home-country roles.
+- **`tese.txt` in the role folder:** one term per line with what the role buys (never separated by slashes).
 - **"Studying Python" never appears in material.**
 - ⚠️ **Framing judgment belongs to the human.** If the choice of what rises or falls is not obvious from the role, write both options in `Notas.md` and pick the more conservative.
 
 ## Mechanics
 
 ```bash
-cd "<folder>/_partes"
-JOBSEARCH_OUT="<scratchpad>/docs" python3 build_<company>.py
-JOBSEARCH_OUT="<scratchpad>/docs" python3 <sistema>/geradores/build_ats.py build_<company> Candidate_Resume_ATS
+# resume, ATS version (if requested), letter and PDFs, copied to the role folder
+[SUFFIX=<Company>] bash <sistema>/montar.sh "<folder>" build_<company> [build_letter]
 ```
 
-- Save outside cloud-synced folders first (scratchpad) and then copy: writing straight into a mounted folder can give `Errno 35`.
-- PDF: `soffice --headless --convert-to pdf X.docx --outdir <dir>`, **one file per call**. If `soffice` is not available, generate the docx and write in `Notas.md` that the PDF must be exported by the human (Word → Save as PDF). **Do not pretend the PDF exists.**
+- On LinkedIn Easy Apply, `SUFFIX` puts the company at the end of the file name: LinkedIn keeps every resume uploaded and this tells them apart.
+- `montar.sh` builds outside cloud-synced folders and copies at the end (writing straight into a mounted folder can give `Errno 35`). If `soffice` is not available, it generates only the docx: write in `Notas.md` that the PDF must be exported by the human (Word → Save as PDF). **Do not pretend the PDF exists.**
 - Check: `pdfinfo X.pdf | grep Pages`.
 
 ## Before returning
 
-Run the gate yourself and iterate until it passes (or until only what needs the human's decision is left):
+Run the gate yourself and iterate until only what does not depend on you is left (`Revisao.md` comes from the `revisor`, which runs after you):
 
 ```bash
 python3 <sistema>/auditar.py "<folder>"

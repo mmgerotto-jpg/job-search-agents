@@ -35,6 +35,8 @@ DESCRIPTOR = re.compile(r"\s*\(([^)]*)\)\s*$")
 
 def clean(t):
     t = t.replace("**", "")
+    # Workday reads "Latin America(n)" as the LANGUAGE Latin (Language = Latin, "fluent").
+    t = t.replace("Latin American", "LatAm").replace("Latin America", "LatAm")
     for a, b in [("—", "-"), ("–", "-"), ("’", "'"), ("“", '"'),
                  ("”", '"'), ("·", "-"), ("~", "approx. ")]:
         t = t.replace(a, b)

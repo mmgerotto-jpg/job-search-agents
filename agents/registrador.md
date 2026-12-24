@@ -23,16 +23,16 @@ Without explicit confirmation of sending in the request, stop and return "waitin
 
 **Notion**, "Applications Tracker" database, `data_source_id` `<TRACKER_DATA_SOURCE_ID>`. Properties: Company (title), Role, Source (select), Link (url), Status (To apply / Applied / Screening / Interviewing / Offer / Rejected / Withdrawn), Location, Resume version (select: your resume variants), Contact, Applied on (`date:Applied on:start`), Next step, Notes.
 
-Before creating, search whether company + role already exists; if it does, update instead of duplicating. If Notion is not reachable, use `../Tracker.md` (or `Tracker.md` at the working root, in test mode):
+Before creating, search whether company + role already exists; if it does, update instead of duplicating. If Notion is not reachable, use `Tracker.md`:
 
 ```markdown
 | Company | Role | Location | Source | Status | Applied on | Next step | Notes |
 |---|---|---|---|---|---|---|---|
 ```
 
-**After every log entry or status change, also update `../Applications/_indice.csv`** (company, role, status, applied_on; one line per application, alphabetical). It is the index the triador (and any tool that cannot read Notion) uses to know whether there was already an application at the company. Status lives in the tracker; the folder's `Notas.md` does not repeat it, it only points to the tracker.
+**After every log entry or status change, also update `applications/_indice.csv`** (company, role, status, applied_on; one line per application, alphabetical). It is the index the triador (and any tool that cannot read Notion) uses to know whether there was already an application at the company. Status lives in the tracker; the folder's `Notas.md` does not repeat it, it only points to the tracker.
 
-**A role that was triaged and discarded (NÃO APLICAR, or the human's discard) does not go to the tracker:** add one line to `../Triagens_Descartadas.md` (date, company, role, one-sentence reason, link), so the same role is not triaged twice.
+**A role that was triaged and discarded (NÃO APLICAR, or the human's discard) does not go to the tracker:** add one line to `Triagens_Descartadas.md` (date, company, role, one-sentence reason, link), so the same role is not triaged twice.
 
 ## The Notes field
 

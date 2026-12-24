@@ -157,6 +157,10 @@ def main():
         print(__doc__)
         sys.exit(2)
     u = sys.argv[1]
+    if "revolutpeople.com" in u:
+        print("Revolut People: the page sits behind an anti-bot check and has no known public API. "
+              "Do not try to work around it: open the posting in your own browser.")
+        sys.exit(2)
     saida = sys.argv[sys.argv.index("--saida") + 1] if "--saida" in sys.argv else None
     r = baixar(u)
     if not r:

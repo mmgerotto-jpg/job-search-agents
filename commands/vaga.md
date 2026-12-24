@@ -5,7 +5,7 @@ argument-hint: "<role URL or text>"
 
 Role: $ARGUMENTS
 
-1. Find the company and role (read the page if it is a URL). Create `Applications_teste/<Company> - <Role>/` (or use `../Applications/` if the human says it is production).
+1. Find the company and role (read the page if it is a URL). Create `applications/<Company> - <Role>/` (git ignores it).
 2. **In parallel, in the same message**, launch the `triador` subagents (with the URL/text and the folder path) and `canal-humano` (with company, role and folder path).
 3. When both return, show the human, briefly:
    - the VERDICT and the reason in one line

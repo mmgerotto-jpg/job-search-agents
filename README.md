@@ -14,11 +14,38 @@ Built with Claude Code. Overengineered on purpose, as a way to learn.
 | `commands/` | Slash commands that chain the agents |
 | `antigravity/` | The same agent flow ported as Antigravity skills (`.agents/skills`), to test how the tools talk to each other |
 | `gemini-spark/PROMPT_scanner.md` | The prompt for a daily scanner running on Gemini, written from a markdown spec Claude Code produced. Runs in parallel with the Claude Code radar |
-| `sistema/` | The facts layer: `fatos.yaml` (single source of facts: identity, jobs and dates, deliverables per company, work anecdotes, client facts, banned strings), `fatos.py` (loader that fails loudly), `render_fatos.py` (human-readable `FATOS.md`), `auditar.py` (the mechanical gate before sending), `geradores/` (docx builders for resume and ATS plain), `baixar_vaga.py` (full posting text and form questions from public ATS APIs: Greenhouse, Ashby, Lever, Eightfold, Gupy) and `checar_cv.py` (8-second scan check on the resume PDF). Ships with a fictional `fatos.example.yaml` and a `locais.example.yaml` (geography and work models, the single source the radar and the agents read) |
+| `sistema/` | The facts layer: `fatos.yaml` (single source of facts: identity, jobs and dates, deliverables per company, work anecdotes, client facts, banned strings), `fatos.py` (loader that fails loudly), `render_fatos.py` (human-readable `FATOS.md`), `auditar.py` (the mechanical gate before sending), `geradores/` (docx builders for resume and ATS plain), `montar.sh` (builds resume, ATS version, letter and PDFs in one go), `baixar_vaga.py` (full posting text and form questions from public ATS APIs: Greenhouse, Ashby, Lever, Eightfold, Gupy) and `checar_cv.py` (8-second scan check on the resume PDF). Ships with a fictional `fatos.example.yaml` and a `locais.example.yaml` (geography and work models, the single source the radar and the agents read) |
 | `applications/` | One folder per role: `_modelo/` (templates for `Triagem.md`, `Entregaveis.md`, `Notas.md`) and a fictional worked example |
 | `docs/tracker.md` | How applications are tracked: the folder per role, the Notion or `Tracker.md` tracker, and the silence rule |
 | `tests/` | Golden-set regression tests on the scoring rules (synthetic cases) |
 | `criterios.example.yaml`, `watchlist.example.yaml` | Examples. The criteria reflect one person's search (tracks, languages, knockouts; geography lives in `sistema/locais.example.yaml`); copy to `criterios.yaml` and `watchlist.yaml` and replace with yours |
+
+## Quick start
+
+You need Python 3 and [Claude Code](https://code.claude.com/docs). LibreOffice (PDF conversion) and poppler (page counts) are only needed to build and audit resumes; the radar and the triager run without them.
+
+```bash
+git clone https://github.com/mmgerotto-jpg/job-search-agents.git
+cd job-search-agents
+pip install -r requirements.txt
+
+# your copies: git ignores all of them
+cp criterios.example.yaml criterios.yaml               # tracks, knockouts, points
+cp watchlist.example.yaml watchlist.yaml               # companies to follow
+cp sistema/locais.example.yaml sistema/locais.yaml     # regions, work models, visa
+cp sistema/fatos.example.yaml sistema/fatos.yaml       # your facts
+cp CLAUDE.example.md CLAUDE.md
+
+# agents and commands, where Claude Code looks for them
+mkdir -p .claude && cp -r agents commands .claude/
+```
+
+1. Edit the four yaml files. The examples are one person's search and a fictional candidate: replace them with yours.
+2. Check them: `python -m radar.varrer --validar` and `python sistema/fatos.py`, then `python sistema/render_fatos.py`.
+3. Scan: `python -m radar.varrer`.
+4. Open Claude Code in the folder and run `/vaga <job URL>`. It triages and stops for your decision. If you apply, `/construir <folder>` builds, reviews and audits, and stops before sending.
+
+The agents also mention notes under `contexto/` (your history, form answers, writing rules). They are yours to write; start without them and add short ones as the need shows up.
 
 ## Flow
 
@@ -28,10 +55,10 @@ radar ─▶ triador ─▶ (human: apply?) ─▶ construtor ─▶ revisor ─
        canal-humano (in parallel)
 ```
 
-- **triador** first pulls the posting through `sistema/baixar_vaga.py` (no browser, no tabs left open), checks whether there was already an application or a rejection at the company, and only then judges fit.
+- **triador** first pulls the posting through `sistema/baixar_vaga.py` (no browser, no tabs left open), checks whether there was already an application or a rejection at the company (and whether applying again is allowed), and only then judges fit.
 - **construtor** picks and orders canonical bullets from the facts file (`FT.bullet("northwind.lifecycle")`); it may shorten or bold them, never add a fact.
 - **revisor** (`/revisar <folder>`) reads the resume, cover letter and form answers the way a senior recruiter with 200 applications would: the 30-second read, fit to requirement no. 1, seniority, credibility, interview risk. It returns advance, doubt or discard with at most three cuts, and edits nothing; changes go back through the human and the construtor. It exists because a mechanical gate cannot tell whether page one reads like the job.
-- **auditor** runs the mechanical gate (facts, banned strings, pages). It cannot be skipped.
+- **auditor** runs the mechanical gate (facts, banned strings, pages, whether the review happened). It cannot be skipped.
 - **registrador** updates the tracker and a local CSV index, and logs discarded triages, so the same role is not triaged twice.
 
 ## Use only one piece
@@ -46,7 +73,7 @@ You do not need the whole flow. Each piece works on its own, with a few adjustme
 **The triager (`agents/triador.md`)** works as a single Claude Code agent.
 - Copy it to `.claude/agents/`.
 - It points to files this repo does not ship: `CLAUDE.md` (start from `CLAUDE.example.md`), `contexto/` (your own history, search criteria and notes) and `sistema/FATOS.md` (generated from your facts file). Create short versions of those, or edit the "Read before evaluating" list in the prompt to match what you have.
-- It also calls `sistema/checar_vaga.py` (the same script is in `checks/`) and `sistema/baixar_vaga.py`, which runs on the standard library alone.
+- It also calls `checks/checar_vaga.py` and `sistema/baixar_vaga.py`, which runs on the standard library alone.
 
 **The builder (`agents/construtor.md`) and the gate** need the facts layer.
 - Copy `sistema/` and replace `fatos.example.yaml` with your own `fatos.yaml`.
@@ -55,6 +82,12 @@ You do not need the whole flow. Each piece works on its own, with a few adjustme
 - The builder also cites `contexto/` notes (narrative rules, ATS notes); drop those references or write your own.
 
 **The tracker** is independent: see `docs/tracker.md`.
+
+## Using other AI tools
+
+- **Any tool:** everything in Python (`radar/`, `checks/`, `sistema/`) runs without a model.
+- **Antigravity (Gemini):** `antigravity/` has the flow as skills, without the form filler. It is a port, so it can lag behind `agents/`.
+- **Others (Codex, Gemini CLI):** not tested. The files in `agents/` are plain markdown prompts: `antigravity/AGENTS.md` is the closest starting point, and the tool names in each header need to be swapped for the ones your tool has.
 
 ## Principles
 
@@ -76,15 +109,14 @@ python -m unittest discover -s tests    # golden tests
 python sistema/baixar_vaga.py <job URL> # full posting text + form questions, no browser
 ```
 
-The facts layer and the gate (needs LibreOffice and poppler for PDF page counts):
+The facts layer and the gate, on the fictional example (needs LibreOffice and poppler; `montar.sh` needs bash):
 
 ```
-cp sistema/fatos.example.yaml sistema/fatos.yaml   # then replace with your own facts
+cp sistema/fatos.example.yaml sistema/fatos.yaml   # if you have not done it yet
 python sistema/fatos.py                            # loads and checks the yaml
 python sistema/render_fatos.py                     # writes FATOS.md
-cd "applications/Acme - Senior Operations Manager"
-JOBSEARCH_OUT="$PWD" python _partes/build_acme.py  # builds the example resume from the facts
-python ../../sistema/auditar.py . --gravar         # PASS or BLOCKED
+bash sistema/montar.sh "applications/Acme - Senior Operations Manager" build_acme   # resume, ATS version, PDF
+python sistema/auditar.py "applications/Acme - Senior Operations Manager" --gravar  # PASS or BLOCKED
 ```
 
 ## What is not here

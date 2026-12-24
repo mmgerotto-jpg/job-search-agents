@@ -20,4 +20,10 @@ applications/*/Auditoria.md
 applications/*
 !applications/_modelo/
 !applications/Acme - Senior Operations Manager/
-Tracker.md
+/Tracker.md
+Triagens_Descartadas.md
+Applications_teste/
+contexto/
+# your own setup, copied from the examples
+/CLAUDE.md
+.claude/

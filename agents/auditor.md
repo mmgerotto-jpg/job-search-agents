@@ -27,7 +27,7 @@ You are the **auditor**, the mechanical gate of the application workflow. You ar
 
 ## What the script blocks
 
-A banned string from `fatos.yaml` in outgoing material · a literal asterisk in a PDF/docx · page counts off target (2 / 2 / 1) · `checar_texto.py` failing (includes a duplicated passage between letter and email) · a required file missing · `FATOS.md` out of date with the yaml.
+A banned string from `fatos.yaml` in outgoing material · a literal asterisk in a PDF/docx · page counts off target (2 / 2 / 1) · `checar_texto.py` failing (includes a duplicated passage between letter and email) · a required file missing · `FATOS.md` out of date with the yaml · the senior-recruiter review missing (`Revisao.md`), unless `Entregaveis.md` says `Review: no`.
 
 ## If someone asks you to let it through
 

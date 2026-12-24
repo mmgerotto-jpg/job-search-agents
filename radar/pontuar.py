@@ -25,12 +25,22 @@ def _texto(v, escopo):
     return t[escopo]
 
 
+_SO_MODELO = re.compile(r"^(?:remote|remoto|hybrid|hibrido|on-?site|presencial|in[- ]office|flexible)?$")
+
+
+def _alternativas(local):
+    """"London, UK; Dublin, Ireland" -> two places. Parts that only name the work model ("Hybrid") are not places."""
+    partes = [p.strip(" ()-,") for p in re.split(r";|\||\s/\s|\bor\b|\bou\b", local)]
+    return [p for p in partes if not _SO_MODELO.match(p)] or [local]
+
+
 def casa_regra(r, v, trilha=""):
     """Returns the excerpt that fired the rule, or None."""
     if r.get("so_trilha") and trilha not in r["so_trilha"]:
         return None
     local = norm(v.local)
-    if r.get("so_se_local_rx") and not r["so_se_local_rx"].search(local):
+    # the rule only holds if EVERY place offered matches: "London; Dublin" can be taken in Dublin
+    if r.get("so_se_local_rx") and not all(r["so_se_local_rx"].search(p) for p in _alternativas(local)):
         return None
     if r.get("excecao_local_rx") and r["excecao_local_rx"].search(local):
         return None
@@ -64,6 +74,9 @@ def achar_trilha(c, titulo):
 def geografia(c, v):
     g, loc = c["geografia"], norm(v.local)
     forte = bool(g["aceita_forte"]["_rx"].search(loc)) if loc else False
+    # a generic "remote"/"anywhere" does not outweigh a country named next to it: "Remoto (India)" is India
+    if forte and not g["_rx_explicito"].search(loc) and (g["bloqueia"]["_rx"].search(loc) or g["aceita_fraca"]["_rx"].search(loc)):
+        forte = False
     e = g.get("eua_remoto")
     if e and loc and not forte and e["_rx"].search(loc):
         return "eua"        # remote US: MEDIA with a warning (visa to check later); on-site US falls under "bloqueia"

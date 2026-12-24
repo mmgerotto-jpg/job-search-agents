@@ -74,6 +74,7 @@ def _geografia_de_locais(g, locais):
     for k in ("aceita_forte", "aceita_fraca", "bloqueia"):
         if g.get(k) is None:
             g[k] = {}
+    g["_rx_explicito"] = _rx(explicito, "geografia.explicito")
     g["aceita_forte"]["padrao"] = explicito + ("|" + "|".join(sem_pais) if sem_pais else "")
     g["aceita_fraca"]["padrao"] = _termos_rx(por_classe["fraca"], rx_extra["fraca"])
     g["bloqueia"]["padrao"] = _termos_rx(por_classe["bloqueia"] + por_classe["eua_remoto"],
