@@ -19,6 +19,7 @@ What BLOCKS:
       one line per accept, `warning excerpt | reason`)
   5. a required file missing (Resume.docx, Resume.pdf, Resume_ATS.docx, Notas.md)
   6. a generated FATOS.md out of date with fatos.yaml
+  7. the senior-recruiter review missing (Revisao.md), unless Entregaveis.md says `Review: no`
 
 What only WARNS (shows in the report, does not fail):
   a number with a unit that is not in fatos.yaml · rules with severity "alerta" (3x ROI, C-level...)
@@ -124,6 +125,19 @@ def auditar(pasta):
     (OK if r.returncode == 0 else B).append("FATOS.md is up to date with fatos.yaml" if r.returncode == 0
                                             else "FATOS.md differs from fatos.yaml (run render_fatos.py)")
 
+    # 7. the review happened, and the resume did not change behind its back
+    rev = os.path.join(pasta, "Revisao.md")
+    ent_txt = open(ent, encoding="utf-8").read() if os.path.exists(ent) else ""
+    if re.search(r"^\s*-?\s*review\s*:\s*no\b", ent_txt, re.I | re.M):
+        A.append("senior-recruiter review waived in Entregaveis.md")
+    elif not os.path.exists(rev):
+        B.append("senior-recruiter review missing (Revisao.md): run /revisar before the auditor")
+    else:
+        OK.append("present: Revisao.md")
+        datas = [os.path.getmtime(os.path.join(pasta, f)) for f in formatados if f.endswith(".docx")]
+        if datas and max(datas) > os.path.getmtime(rev) + 60:
+            A.append("the resume changed after Revisao.md: check that the accepted adjustments went in and nothing new needs a second read")
+
     # 1 and 2. facts + asterisk + number — over the whole folder, once
     achados, _ = CF.varrer([pasta], usar_numeros=True)
     grupos = {}                                  # (regra, match) -> {"a": achado, "arqs": [...]}
@@ -206,6 +220,8 @@ def auditar(pasta):
     tese_f = os.path.join(pasta, "tese.txt")
     tese = ([l.strip() for l in open(tese_f, encoding="utf-8") if l.strip() and not l.startswith("#")]
             if os.path.exists(tese_f) else [])
+    if any(" / " in t for t in tese):
+        A.append("tese.txt has terms separated by a slash: use one term per line, or the page-1 warning is false")
     if not tese:
         A.append("no tese.txt in the folder: cannot check whether the package thesis reaches page 1")
     for f in [x for x in formatados if x.endswith(".pdf")]:

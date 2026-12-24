@@ -205,7 +205,7 @@ eliminatorios:
   - id: sem_visto_fora
     motivo: "No visa sponsorship in a country where the candidate would need it"
     escopo: descricao
-    padrao: "no visa sponsorship|unable to (provide|offer) (visa )?sponsorship|cannot sponsor|not (able|in a position) to sponsor|will not sponsor"
+    padrao: "no visa sponsorship|(?:unable|not able|not in a position) to (?:provide|offer)[a-z ]{0,20} sponsorship|(?:unable|not able|not in a position) to sponsor|(?:cannot|can'?t|will not|won'?t|do not|don'?t|does not|doesn'?t) (?:currently )?(?:sponsor|(?:provide|offer)[a-z ]{0,20} sponsorship)"
     so_se_local: "united kingdom|london|canada|singapore|australia|switzerland|japan|\\buk\\b"
   - id: uk_sem_patrocinio
     motivo: "UK with no mention of Skilled Worker/sponsorship"
@@ -216,7 +216,7 @@ eliminatorios:
   - id: idioma
     motivo: "Requires a fluent language the candidate does not have (German, Dutch, French, Mandarin, Japanese, fluent Spanish)"
     escopo: descricao
-    padrao: "(fluen\\w*|native|proficien\\w*|business[- ]level)\\s+(in\\s+|level\\s+)?(german|dutch|french|mandarin|japanese|spanish|espanhol|aleman|alemao|frances|arabic|arabe)|proficien\\w+ in [a-z, ]{0,40}\\b(?:arabic|german|french|japanese|mandarin)\\b|\\b(?:german|dutch|french|norwegian|danish|swedish|finnish|spanish|arabic|hebrew|korean|japanese|mandarin|lithuanian) language (?:fluency|skills|proficiency)|fluency in (?:german|dutch|french|norwegian|danish|swedish|finnish|arabic|hebrew|korean|japanese|mandarin|lithuanian)|(?:fluen\\w*|proficien\\w*)[a-z ]{0,20}\\bin\\s+[a-z, ]{0,40}\\bspanish\\b|(german|dutch|french|mandarin|japanese|spanish|espanhol)\\s+(fluency|native|proficiency|is required|required)|(espanhol|spanish) (fluente|fluent)|(german|french|mandarin|japanese|korean|arabic) speaking|bilingual \\(?french|french and english|\\bfrancais\\b|bilingue francais|maitrise du francais"
+    padrao: "(fluen\\w*|native|proficien\\w*|business[- ]level)\\s+(in\\s+|level\\s+)?(german|dutch|french|mandarin|japanese|spanish|espanhol|aleman|alemao|frances|arabic|arabe)|proficien\\w+ in [a-z, ]{0,40}\\b(?:arabic|german|french|japanese|mandarin)\\b(?!\\)?,? (?:is |are |would be )?(?:an? )?(?:strong |big )?(?:plus|bonus|asset|advantage|preferred|nice|desirable|optional))|\\b(?:german|dutch|french|norwegian|danish|swedish|finnish|spanish|arabic|hebrew|korean|japanese|mandarin|lithuanian) language (?:fluency|skills|proficiency)|fluency in (?:german|dutch|french|norwegian|danish|swedish|finnish|arabic|hebrew|korean|japanese|mandarin|lithuanian)|(?:fluen\\w*|proficien\\w*)[a-z ]{0,20}\\bin\\s+[a-z, ]{0,40}\\bspanish\\b|(german|dutch|french|mandarin|japanese|spanish|espanhol)\\s+(fluency|native|proficiency|is required|required)|(espanhol|spanish) (fluente|fluent)|(german|french|mandarin|japanese|korean|arabic) speaking|bilingual \\(?french|french and english|\\bfrancais\\b|bilingue francais|maitrise du francais|(?:fluen\\w*|proficien\\w*|native)[a-z ]{0,20}\\bin [a-z, ]{0,40}\\band (?:german|dutch|french|italian|mandarin|japanese|korean|arabic|danish|swedish|norwegian|finnish)\\b(?!\\)?,? (?:is |are |would be )?(?:an? )?(?:strong |big )?(?:plus|bonus|asset|advantage|preferred|nice|desirable|optional))|\\b(?:german|dutch|french|italian|mandarin|japanese|korean|arabic|danish|swedish|norwegian|finnish) \\(?(?:b2|c1|c2)\\b(?!\\)?,? (?:is |are |would be )?(?:an? )?(?:strong |big )?(?:plus|bonus|asset|advantage|preferred|nice|desirable|optional))"
   - id: ex_engenheiro
     motivo: "Requires production code or a past as a software engineer (becomes a yes/no form question and cuts)"
     escopo: descricao
@@ -241,7 +241,12 @@ eliminatorios:
     motivo: "A Chief of Staff that is executive assistance"
     escopo: descricao
     so_trilha: [C]
-    padrao: "calendar management|expense reports?|travel (booking|arrangements)|executive assistant|personal assistant|calendar scheduling"
+    padrao: "calendar management|expense reports?|travel (booking|arrangements)|calendar scheduling"
+  - id: cos_assistente_no_titulo
+    motivo: "A Chief of Staff that is executive assistance (in the title; in the text it is usually a colleague)"
+    escopo: titulo
+    so_trilha: [C]
+    padrao: "executive assistant|personal assistant"
   - id: nivel_junior
     motivo: "Title below the band (Analyst/Associate/Intern/Junior)"
     escopo: titulo

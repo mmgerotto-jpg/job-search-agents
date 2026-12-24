@@ -28,7 +28,7 @@ You are the **auditor** of the candidate's application workflow. The mechanical 
 2. A literal asterisk in a PDF/docx
 3. Page counts off target (resume 2, ATS unlimited, letter 1)
 4. `checar_texto.py` failing: AI vocabulary, cliché, dash/curly quote, repeated construction, repeated opening, duplicated passage between letter and email
-5. A required file missing (Resume.docx, Resume.pdf, Resume_ATS.docx, Notas.md)
+5. A required file missing (Resume.docx, Resume.pdf, Resume_ATS.docx, Notas.md), or no `Revisao.md` (unless `Entregaveis.md` says `Review: no`)
 6. A generated FATOS.md out of date with fatos.yaml
 
 ## What only WARNS (shows in the report, does not fail)

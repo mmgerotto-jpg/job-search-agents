@@ -279,3 +279,122 @@
   espera:
     prioridade: DESCARTAR
     regra: so_nacionais
+# --- Late December 2026: filters that got real postings wrong ---
+- nome: "Second language after English (fluent in English and German)"
+  vaga:
+    empresa: Foo
+    titulo: "Strategy Manager"
+    local: "Munich, Germany"
+    descricao: "You are fluent in English and German. Enterprise AI agents deployment and implementation. 8+ years."
+  espera:
+    prioridade: DESCARTAR
+    regra: idioma
+- nome: "Language given as a CEFR level"
+  vaga:
+    empresa: Foo
+    titulo: "Strategy Manager"
+    local: "Berlin, Germany"
+    descricao: "German (C1) required. Enterprise AI agents deployment and implementation. 8+ years."
+  espera:
+    prioridade: DESCARTAR
+    regra: idioma
+- nome: "German as a plus does not eliminate"
+  vaga:
+    empresa: Foo
+    titulo: "Deployment Lead"
+    local: "Berlin, Germany"
+    descricao: "Fluent in English. German is a plus. Enterprise AI agents deployment and implementation. 8+ years."
+  espera:
+    min: MEDIA
+- nome: "German level as a plus does not eliminate"
+  vaga:
+    empresa: Foo
+    titulo: "Deployment Lead"
+    local: "Berlin, Germany"
+    descricao: "German (C1) is a plus. Enterprise AI agents deployment and implementation. 8+ years."
+  espera:
+    min: MEDIA
+- nome: "English and German, as a plus, does not eliminate"
+  vaga:
+    empresa: Foo
+    titulo: "Deployment Lead"
+    local: "Berlin, Germany"
+    descricao: "Proficient in SQL and German is a plus. Enterprise AI agents deployment and implementation. 8+ years."
+  espera:
+    min: MEDIA
+- nome: "One language out of several, including one the candidate has"
+  vaga:
+    empresa: Foo
+    titulo: "Deployment Lead"
+    local: "Paris, France"
+    descricao: "Fluency in one of: French, German, Portuguese. Enterprise AI agents deployment and implementation. 8+ years."
+  espera:
+    min: MEDIA
+- nome: "We do not provide visa sponsorship"
+  vaga:
+    empresa: Foo
+    titulo: "Strategy Manager"
+    local: "Singapore"
+    descricao: "We do not provide visa sponsorship. Enterprise AI agents deployment and implementation. 8+ years."
+  espera:
+    prioridade: DESCARTAR
+    regra: sem_visto_fora
+- nome: "No sponsorship is harmless where no visa is needed"
+  vaga:
+    empresa: Foo
+    titulo: "Deployment Lead"
+    local: "Amsterdam, Netherlands"
+    descricao: "We do not provide visa sponsorship. Enterprise AI agents deployment and implementation. 8+ years."
+  espera:
+    min: MEDIA
+- nome: "London or Dublin: the UK visa rule does not apply"
+  vaga:
+    empresa: Foo
+    titulo: "Deployment Lead"
+    local: "London, UK; Dublin, Ireland"
+    descricao: "Lead the rollout. Enterprise AI agents deployment and implementation. 8+ years."
+  espera:
+    min: MEDIA
+- nome: "London, hybrid: the UK visa rule still applies"
+  vaga:
+    empresa: Foo
+    titulo: "Deployment Lead"
+    local: "London, UK; Hybrid"
+    descricao: "Lead the rollout. Enterprise AI agents deployment and implementation. 8+ years."
+  espera:
+    prioridade: DESCARTAR
+    regra: uk_sem_patrocinio
+- nome: "Chief of Staff who works with the executive assistant"
+  vaga:
+    empresa: Foo
+    titulo: "Chief of Staff"
+    local: "Dubai, UAE"
+    descricao: "Partner with the executive assistant. Operating model and governance. Enterprise AI agents deployment and implementation. 8+ years."
+  espera:
+    min: MEDIA
+- nome: "Chief of Staff and executive assistant in the title"
+  vaga:
+    empresa: Foo
+    titulo: "Chief of Staff / Executive Assistant"
+    local: "Dubai, UAE"
+    descricao: "Support the CEO. Enterprise AI agents deployment and implementation. 8+ years."
+  espera:
+    prioridade: DESCARTAR
+    regra: cos_assistente_no_titulo
+- nome: "Remote with a blocked country named is that country"
+  vaga:
+    empresa: Foo
+    titulo: "Deployment Lead"
+    local: "Remoto (India)"
+    descricao: "Lead the rollout. Enterprise AI agents deployment and implementation. 8+ years."
+  espera:
+    prioridade: DESCARTAR
+    regra: geografia
+- nome: "Remote with a city and no country stays strong (Gupy)"
+  vaga:
+    empresa: Foo
+    titulo: "Deployment Lead"
+    local: "Remoto - Curitiba"
+    descricao: "Lead the rollout. Enterprise AI agents deployment and implementation. 8+ years."
+  espera:
+    geografia: forte
